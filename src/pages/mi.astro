@@ -1,0 +1,16 @@
+---
+import Frame from '../components/Frame.astro';
+import {base} from '../lib/blog';
+import {dual,article} from '../lib/sitelen';
+---
+<Frame page="about" title="mi">
+<article class="post">
+<img class="cover" src={base+'art/letter.svg'} alt=""/>
+<h1 set:html={dual('toki a!')}/>
+<div class="prose" set:html={article(`ni li lipu mi. mi sitelen kepeken toki pona. mi lukin e ijo lili lon poka mi. mi wile pana e ona tawa sina.
+
+sina ken lukin e lipu kepeken sitelen Lasina anu sitelen pona. o kepeken nena lon sewi lipu.
+
+lipu sona ni li kepeken nasin sitelen [{{nasin nanpa}}](https://github.com/etbcor/nasin-nanpa). sina ken lukin e [ilo pi(lipu ni)](https://github.com/minus53K/lipu-mi).`)}/>
+<a class="back" href={base+'ale/'} set:html={dual('lipu ale →')}/>
+</article></Frame>

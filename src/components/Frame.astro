@@ -1,0 +1,82 @@
+---
+import '../styles/site.css';
+import {base} from '../lib/blog';
+import {typeset,dual} from '../lib/sitelen';
+const {page,title,description='lipu mi pi toki pona. mi sitelen e ijo lili pi tenpo suno mi.'}=Astro.props;
+const tabs=[['home','lipu open',''],['archive','lipu ale','ale/'],['about','mi','mi/']];
+---
+<!doctype html>
+<html lang="tok" data-script="la">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content={typeset(description).la}/>
+<link rel="icon" href={base+'favicon.svg'} type="image/svg+xml"/>
+<link rel="alternate" type="application/rss+xml" title="lipu mi" href={base+'rss.xml'}/>
+<link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+<link rel="preload" href={base+'fonts/nasin-nanpa.otf'} as="font" type="font/otf" crossorigin/>
+<style is:inline set:html={'@font-face{font-family:SP;src:url("'+base+'fonts/nasin-nanpa.otf") format("opentype");font-display:swap;}'}/>
+<title>{title?typeset(title).la+' · lipu mi':'lipu mi'}</title>
+<script is:inline>
+try{if(localStorage.getItem('lipu-mi:motion')==='off'||(!localStorage.getItem('lipu-mi:motion')&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch{}
+</script>
+</head>
+<body id="open">
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs>
+{[1,2,3].map(n=><filter id={'pen'+n} x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" seed={n*11} result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+</filter>)}
+</defs></svg>
+<header class="site wrap">
+<a href={base} class="brand"><img src={base+'favicon.svg'} alt="" width="50" height="50"/><Fragment set:html={dual('lipu mi')}/></a>
+<nav aria-label="lipu"><div>{tabs.map(([key,label,url])=><a aria-current={key===page?'page':undefined} href={base+url}><Fragment set:html={dual(label)}/>{key===page&&<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 7 Q34 0 97 5 M20 8Q56 4 80 6"/></svg>}</a>)}</div></nav>
+<div class="modes" role="group" aria-label="nasin sitelen">
+<button type="button" id="la" aria-pressed="true" title="sitelen Lasina">Lasina</button>
+<button type="button" id="sp" aria-pressed="false" title="sitelen pona" aria-label="sitelen pona"><span aria-hidden="true" class="sample-glyph" set:html={typeset('sitelen!pona').sp}></span><span class="no-font">sitelen pona</span></button>
+</div>
+</header>
+<main class="wrap"><slot/></main>
+<footer class="wrap"><a href={base+'rss.xml'} class="rss"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="1.6"/><path d="M4 11q9 0 9 9M4 4q16 0 16 16"/></svg>RSS</a>
+<button class="motion" type="button" aria-pressed="true" title="tawa"><svg viewBox="0 0 24 24"><path d="M3 8q4-7 9 0t9 0M3 16q4-7 9 0t9 0"/></svg><span id="motion-text"><span class="on-label"><Fragment set:html={dual("tawa")}/></span><span class="off-label"><Fragment set:html={dual("tawa ala")}/></span></span></button>
+<a href="#open"><Fragment set:html={dual('sewi')}/> ↑</a></footer>
+<script is:inline>
+(()=>{
+ const root=document.documentElement, el=id=>document.getElementById(id);
+ const get=k=>{try{return localStorage.getItem('lipu-mi:'+k)}catch{}};
+ const save=(k,v)=>{try{localStorage.setItem('lipu-mi:'+k,v)}catch{}};
+ const autos=[...document.querySelectorAll('.adaptive')];
+ function fit(){
+   if(root.dataset.script!=='sp')return;
+   for(const run of autos)run.classList.remove('narrow');
+   const small=autos.filter(run=>run.firstElementChild.offsetWidth>run.closest('p,h1,h2,h3,li,td,th,main').clientWidth-3);
+   for(const run of small)run.classList.add('narrow');
+ }
+ function mode(k){
+   root.dataset.script=k;
+   for(const id of ['la','sp'])el(id).setAttribute('aria-pressed',String(k===id));
+   fit();
+ }
+ el('la').onclick=()=>{save('script','la');mode('la')};
+ let chosen=get('script');
+ el('sp').disabled=true;
+ document.fonts.load('24px SP').then(fonts=>{
+   if(!fonts.length)throw Error();
+   root.classList.add('has-font');el('sp').disabled=false;
+   el('sp').onclick=()=>{save('script','sp');mode('sp')};
+   if(chosen==='sp' && get('script')==='sp')mode('sp');
+ }).catch(()=>{el('sp').title='sitelen pona li kama ala'});
+ window.addEventListener('resize',fit);
+ function motion(){
+   const active=!root.classList.contains('still');
+   document.querySelector('.motion').setAttribute('aria-pressed',String(active));
+   
+ }
+ motion();
+ document.querySelector('.motion').onclick=()=>{
+   root.classList.toggle('still');save('motion',root.classList.contains('still')?'off':'on');motion();
+ };
+})();
+</script>
+</body></html>
+

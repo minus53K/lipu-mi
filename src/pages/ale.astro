@@ -1,0 +1,11 @@
+---
+import Frame from '../components/Frame.astro';
+import Card from '../components/Card.astro';
+import {posts} from '../lib/blog';
+import {dual} from '../lib/sitelen';
+const items=await posts();
+---
+<Frame page="archive" title="lipu ale">
+<h1 class="heading" set:html={dual('lipu ale')}/>
+<div class="cards">{items.map(post=><Card post={post}/>)}</div>
+</Frame>

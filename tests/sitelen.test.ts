@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {article,typeset} from '../src/lib/sitelen';
+const cp=String.fromCodePoint;
+const sp=(s:string)=>typeset(s).sp;
+test('Dictionary rules, manual modes and boundaries',()=>{
+ assert.ok(sp('jan pona').includes(cp(0xf1995)));
+ assert.ok(sp('jan+pona').includes(cp(0xf1996)));
+ assert.ok(sp('jan&pona').includes('\u200d'));
+ assert.equal(sp('jan!pona').includes(cp(0xf1995)),false);
+ assert.ok(!sp('jan, pona').includes(cp(0xf1995)));
+ assert.ok(!sp('jan pona+mute').includes(cp(0xf1995)));
+ assert.equal(typeset('jan-pona li toki!pona.').la,'jan pona li toki pona.');
+});
+test('Only explicit long glyphs and supported combinations',()=>{
+ assert.ok(!sp('pi sona mute').includes(cp(0xf1997)));
+ assert.ok(sp('pi(toki+pona mute)').includes(cp(0xf1997)));
+ assert.ok(sp('pi(toki+pona mute)').includes(cp(0xf1996)));
+ assert.equal(typeset('tawa(tomo mi)').la,'tawa tomo mi');
+ const notes:string[]=[];
+ for(const s of ['pi(jan Sonja)','pi(a&a mute)','pi(sona, mute)','nimi(pona)','tomo+jan-pona','jan+kijetesantakalu']){
+   const out=typeset(s,m=>notes.push(m));
+   assert.ok(!out.sp.includes(cp(0xf1997)));
+ }
+ assert.equal(notes.length,6);
+ const nested=typeset('tawa(tomo pi(jan pona))',()=>{});
+ assert.equal(nested.la,'tawa tomo pi jan pona');
+ assert.equal(nested.sp.split(cp(0xf1997)).length,2);
+});
+test('Names are protected from automatic combinations',()=>{
+ assert.ok(sp('Sonja').includes(cp(0xf1990)));
+ assert.equal(typeset('Sonja{sona olin nasa jaki a}').la,'Sonja');
+ assert.ok(!sp('Ja{jan pona}').includes(cp(0xf1995)));
+ const notes:string[]=[];
+ assert.match(typeset('Sela',s=>notes.push(s)).sp,/Sela/);
+ assert.equal(notes.length,1);
+ assert.equal(typeset('{{lipu-mi}}').la,'lipu-mi');
+});
+test('Variants and arrows',()=>{
+ assert.ok(sp('ni→').includes('\u200d→'));
+ assert.ok(sp('olin:1').includes('\ufe00'));
+ assert.equal(typeset('ni→ li sewi:1').la,'ni li sewi');
+});
+test('Markdown links, inline code, fenced code, tables and HTML escaping',()=>{
+ const html=article('[jan pona](https://example.org/a+b) '+String.fromCharCode(96)+'jan+pona'+String.fromCharCode(96)+'\n\n~~~\npi(sona mute)\n~~~\n\n|jan!pona|mi|\n|---|---|\n|toki|pona|');
+ assert.match(html,/href="https:\/\/example.org\/a\+b"/);
+ assert.match(html,/<code>jan\+pona<\/code>/);
+ assert.ok(html.includes('<pre><code>pi(sona mute)'));
+ assert.ok(html.includes('<table>'));
+ assert.ok(!article('{{&lt;script&gt;}}').includes('<script>'));
+});

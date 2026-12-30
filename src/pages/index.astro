@@ -1,0 +1,22 @@
+---
+import Frame from '../components/Frame.astro';
+import Card from '../components/Card.astro';
+import {base,posts} from '../lib/blog';
+import {dual} from '../lib/sitelen';
+const items=await posts();
+---
+<Frame page="home">
+<section class="hello">
+<div class="intro">
+<h1><Fragment set:html={dual('toki a!')}/><svg class="rays" viewBox="0 0 51 50"><path d="M5 23 13 3m5 25 22-16M24 42l23-3"/></svg></h1>
+<p><Fragment set:html={dual('ni li lipu mi. mi sitelen e ijo lili')}/><br/><Fragment set:html={dual('pi(tenpo suno mi).')}/></p>
+<svg class="swirl" viewBox="0 0 236 44"><path d="M3 28C42 19 60 33 96 23S115 1 108 11c-10 20 31 26 78 13"/><path class="heart" d="M206 31C175 10 197 2 204 16 219-4 230 13 206 31Z"/></svg>
+</div>
+<img src={base+'art/home.svg'} alt="" class="landscape" fetchpriority="high" width="620" height="330"/>
+</section>
+<section class="latest">
+<div class="row"><h2><svg viewBox="0 0 43 44"><path fill="#dda262" d="M9 26 30 4q4-3 9 4l-2 4-21 22L3 39Z"/><path d="m10 27 6 6m9-23 8 7M6 34l3 3m4-8 16-15M4 42h35"/></svg><Fragment set:html={dual('lipu sin')}/></h2>
+<a href={base+'ale/'}><Fragment set:html={dual('lipu ale')}/> <svg class="go" viewBox="0 0 38 20"><path d="M2 10q14-2 32 0M23 2l12 8-12 8"/></svg></a></div>
+<div class="cards">{items.slice(0,3).map(post=><Card post={post}/>)}</div>
+</section>
+</Frame>
