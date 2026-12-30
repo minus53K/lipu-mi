@@ -30,7 +30,7 @@ try{if(localStorage.getItem('lipu-mi:motion')==='off'||(!localStorage.getItem('l
 </defs></svg>
 <header class="site wrap">
 <a href={base} class="brand"><img src={base+'favicon.svg'} alt="" width="50" height="50"/><Fragment set:html={dual('lipu mi')}/></a>
-<nav aria-label="lipu"><div>{tabs.map(([key,label,url])=><a aria-current={key===page?'page':undefined} href={base+url}><Fragment set:html={dual(label)}/></a>)}</div></nav>
+<nav aria-label="lipu"><div>{tabs.map(([key,label,url])=><a aria-current={key===page?'page':undefined} href={base+url}><Fragment set:html={dual(label)}/>{key===page&&<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 7 Q34 0 97 5 M20 8Q56 4 80 6"/></svg>}</a>)}</div></nav>
 <div class="modes" role="group" aria-label="nasin sitelen">
 <button type="button" id="la" aria-pressed="true" title="sitelen Lasina">Lasina</button>
 <button type="button" id="sp" aria-pressed="false" title="sitelen pona" aria-label="sitelen pona"><span aria-hidden="true" class="sample-glyph" set:html={typeset('sitelen!pona').sp}></span><span class="no-font">sitelen pona</span></button>
