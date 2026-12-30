@@ -1,5 +1,6 @@
 ---
 import Frame from '../../components/Frame.astro';
+import Cover from '../../components/Cover.astro';
 import {posts,path,date,base} from '../../lib/blog';
 import {article,dual} from '../../lib/sitelen';
 export async function getStaticPaths(){
@@ -7,11 +8,11 @@ export async function getStaticPaths(){
  return items.map((post,i)=>({params:{id:post.id},props:{post,next:items[i+1]}}));
 }
 const {post,next}=Astro.props;
-const {title,description,art,date:day,sample}=post.data;
+const {title,description,artAlt,date:day,sample}=post.data;
 ---
 <Frame page="post" title={title} description={description}>
 <article class="post">
-<img class="cover" alt="" src={base+'art/'+art+'.svg'}/>
+<Cover cover={post.cover} alt={artAlt}/>
 <time datetime={day.toISOString().slice(0,10)}>{date(day)}{sample&&<span class="demo"> · <Fragment set:html={dual('lipu musi')}/></span>}</time>
 <h1 set:html={dual(title)}/>
 <div class="prose" set:html={article(post.body??'',post.id)}/>

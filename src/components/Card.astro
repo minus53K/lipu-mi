@@ -1,11 +1,12 @@
 ---
-import {path,date,base} from '../lib/blog';
+import {path,date} from '../lib/blog';
+import Cover from './Cover.astro';
 import {dual} from '../lib/sitelen';
 const {post}=Astro.props;
-const {art,title,date:day,description}=post.data;
+const {title,date:day,description}=post.data;
 ---
-<a class="card" href={path(post.id)}>
-<img loading="lazy" alt="" class="thumb" width="340" height="168" src={base+'art/'+art+'.svg'}/>
+<a class:list={["card",{"note":!post.cover}]} href={path(post.id)}>
+<Cover cover={post.cover} small/>
 <div class="info">
 <time datetime={day.toISOString().slice(0,10)}>{date(day)}</time>
 <h3 set:html={dual(title)}/>

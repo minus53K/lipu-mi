@@ -11,10 +11,7 @@
 ```md
 ---
 title: suno sin
-description: mi kute e kalama waso.
 date: 2026-12-30
-art: tea
-draft: false
 ---
 
 tenpo suno li open. mi lukin e lipu pi(toki pona).
@@ -24,8 +21,28 @@ mi toki tawa jan Sonja.
 
 - 首页按日期倒序展示最新三篇。其他文章在 lipu ale 和 RSS 中可见。
 - 现有六篇是原创演示短文，带有 `sample: true` 和文章页标记 “lipu musi”。可删除对应 Markdown，或把 `draft` 设为 true。草稿仍在公开仓库中，勿提交私密内容。
-- 插画选择 tea、cat、night、rain、plant 或 letter。省略时用 letter。可在 public/art 新增 SVG 并在 src/content.config.ts 登记名称。
+- 只需填写 `title` 和 `date`。在 [GitHub 上新建文章](https://github.com/minus53K/lipu-mi/new/main/src/content/blog)，保存为 .md 并提交到 main 即可自动发布。
 - 修改首页问候语请编辑 src/pages/index.astro。介绍页在 src/pages/mi.astro。
+
+## 摘要和配图
+
+省略或留空 `description` 时，系统取正文第一个有文字的段落，跳过标题、图片、代码，保留链接文字和道本语排版。长段落在约 96 个字符内按完整词组截断，避免切断名字框或长 pi。没有可提取的正文时用标题。卡片、网页描述和 RSS 共用摘要。想自己写时可加 `description: mi kute e kalama waso.`。
+
+| 写法 | 效果 |
+| --- | --- |
+| 省略 art | 按文章路径和文件名稳定选择一张内置插画。修改正文不影响选择，改文件名可能改变插画 |
+| `art: tea` | 指定 tea、cat、night、rain、plant 或 letter |
+| `art: none` | 列表使用横线信纸卡片，文章直接从日期和标题开始 |
+| `art: /images/ma.webp` | 使用自选图片，搭配手绘褐色相框、纸边和角贴 |
+
+先把自选图片上传至 [public/images](https://github.com/minus53K/lipu-mi/tree/main/public/images)，再将以下字段放在文章开头的两条 `---` 之间。
+
+```yaml
+art: /images/ma.webp
+artAlt: nena suli lon poka telo
+```
+
+路径区分大小写，不要添加 public 或 /lipu-mi 前缀。支持 JPG、PNG、WebP、AVIF、GIF 和 SVG，也可使用子目录。文件缺失时构建会提示并使用无图布局。可选的 `artAlt` 为文章页图片提供文字说明。首页和归档卡片居中裁切，文章页保留完整画面。相框只用于封面，不改变正文插图。上传前请确认图片可公开。
 
 ## 排版
 

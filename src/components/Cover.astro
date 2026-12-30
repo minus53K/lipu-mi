@@ -1,0 +1,25 @@
+---
+import {base} from '../lib/blog';
+import type {resolveArt} from '../lib/post';
+interface Props {cover:ReturnType<typeof resolveArt>; small?:boolean; alt?:string;}
+const {cover,small=false,alt=''}=Astro.props;
+---
+{cover && (cover.photo ?
+ <div class:list={['print',small?'snapshot':'portrait']}>
+   <img alt={alt} loading={small?'lazy':'eager'} src={base+cover.src}/>
+   <svg aria-hidden="true" viewBox="0 0 320 180" preserveAspectRatio="none">
+    <path vector-effect="non-scaling-stroke" d="M3 5Q112 2 215 4L316 3Q319 97 316 177Q185 175 122 177L4 176Q1 82 4 3M9 8L106 7M313 135L312 173 224 172"/>
+   </svg>
+ </div>
+ : <img src={base+cover.src} alt="" loading={small?'lazy':'eager'} class={small?'thumb':'cover'} width="340" height="168"/>)}
+<style>
+.print{background:#fffaf0;position:relative;padding:11px 12px 17px;box-shadow:2px 4px 2px #6e452328;transform:rotate(-1deg);margin:5px auto 22px;max-width:100%;width:fit-content}
+.print svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:1.65;stroke:#664532;filter:url(#pen1);pointer-events:none}
+.print::after,.print::before{content:'';position:absolute;background:repeating-linear-gradient(95deg,#f8dea150 0 1px,transparent 1px 4px),#d7ab71bb;width:18%;height:14px;transform:rotate(-35deg);left:-4%;top:5%;z-index:1}
+.print::after{left:auto;top:auto;right:-4%;bottom:6%}
+.snapshot{width:100%;margin:5px auto 15px}
+.snapshot img{width:100%;aspect-ratio:2.35;object-fit:cover}
+.portrait{max-width:91%;margin-bottom:34px;padding:16px 17px 23px}
+.portrait img{max-height:55vh;width:auto;height:auto;object-fit:contain}
+.portrait::after,.portrait::before{height:20px;max-width:95px}
+</style>

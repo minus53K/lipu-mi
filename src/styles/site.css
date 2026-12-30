@@ -405,6 +405,14 @@ a:hover .go {
 .card:hover h3 {
   color: var(--rust);
 }
+.card.note {
+  background: repeating-linear-gradient(transparent 0 32px, #92643926 32px 33px), #fffaf0;
+  padding-block: 32px 25px;
+}
+.note .info {justify-content:center;gap:10px}
+.note .info h3 {font-size: 33px}
+.note .info p {line-height: 1.85}
+.note .info .go {margin-top: 8px}
 .thumb {
   width: 100%;
   margin: 0 auto 12px;
