@@ -1,0 +1,86 @@
+<div id="gloss" role="tooltip" lang="en" hidden></div>
+<style is:global>
+  #gloss {
+    position:fixed; z-index:10; pointer-events:none;
+    max-width:min(285px, calc(100vw - 24px)); padding:9px 15px;
+    border:1.8px solid #67432c; border-radius:9px 6px 10px 7px;
+    background:#fff8e5; box-shadow:2px 3px 0 #6d42283a;
+    font:600 16px/1.35 var(--body); color:var(--ink);
+    overflow-wrap:anywhere;
+  }
+  #gloss div+div{border-top:1px dashed #b99369; margin-top:6px; padding-top:5px}
+  #gloss strong{font:700 21px/1.1 var(--head); color:var(--rust); margin-right:10px}
+  [data-gloss].reading {background:#e3a75447; border-radius:4px}
+  [data-gloss].reading-cell {background:linear-gradient(to right,transparent var(--start),#e3a75447 var(--start) var(--end),transparent var(--end))}
+  main [data-gloss]{cursor:help}
+  main a [data-gloss]{cursor:pointer}
+</style>
+<script>
+ import entries from '../lib/glosses.json';
+ const meanings:Record<string,string>=entries;
+ const tip=document.getElementById('gloss')!;
+ let active:HTMLElement|null=null;
+ let cell=-1;
+ let timer=0;
+ function close(){
+   window.clearTimeout(timer);
+   active?.classList.remove('reading','reading-cell');
+   tip.hidden=true;
+   active=null;
+   cell=-1;
+ }
+ function lookup(event:PointerEvent, tap=false){
+   const el=event.target instanceof Element ? event.target.closest<HTMLElement>('[data-gloss]') : null;
+   if(!el || el.closest('button') || (tap && el.closest('a')) || !window.getSelection()?.isCollapsed) return close();
+   const cells=el.dataset.gloss!.split(' ');
+   const rect=el.getBoundingClientRect();
+   const w=rect.width/cells.length;
+   const index=Math.min(cells.length-1,Math.max(0,Math.floor((event.clientX-rect.left)/w)));
+   if(!w)return close();
+   if(active===el && cell===index){if(tap)close();return}
+   close();
+   active=el;
+   cell=index;
+   function show(){
+     const keys=cells[index].split('+');
+     tip.replaceChildren();
+     for(const key of keys){
+       const row=document.createElement('div');
+       const term=document.createElement('strong');
+       term.lang='tok';term.textContent=key;
+       row.append(term,meanings[key]);
+       tip.append(row);
+     }
+     if(cells.length===1)el!.classList.add('reading');
+     else {
+       el!.style.setProperty('--start',100*index/cells.length+'%');
+       el!.style.setProperty('--end',100*(index+1)/cells.length+'%');
+       el!.classList.add('reading-cell');
+     }
+     tip.hidden=false;
+     const x=rect.left+(index+0.5)*w-tip.offsetWidth/2;
+     const y=rect.top-tip.offsetHeight-10;
+     tip.style.left=Math.max(10,Math.min(x,innerWidth-tip.offsetWidth-10))+'px';
+     tip.style.top=Math.max(6,Math.min(y<8?rect.bottom+10:y,innerHeight-tip.offsetHeight-6))+'px';
+   }
+   if(tap)show();else timer=window.setTimeout(show,180);
+ }
+ document.addEventListener('pointermove',e=>{
+   if(e.pointerType==='mouse' && !e.buttons)lookup(e);
+ });
+ let start:PointerEvent|null=null;
+ document.addEventListener('pointerdown',e=>{
+   start=e;
+   if(e.pointerType==='mouse'||!(e.target as Element).closest('[data-gloss]'))close();
+ });
+ document.addEventListener('pointerup',e=>{
+   if(start && e.pointerType!=='mouse' && e.pointerId===start.pointerId &&
+     Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<9)lookup(e,true);
+   start=null;
+ });
+ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.addEventListener('scroll',close,true);
+ window.addEventListener('resize',close);
+ window.addEventListener('blur',close);
+</script>

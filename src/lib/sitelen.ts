@@ -47,7 +47,12 @@ const literal = (s: string) => {
   return '<span class="' + cls + '">' + esc(s) + "</span>";
 };
 const unit = (s: string) => '<span class="unit">' + s + "</span>";
-type Piece = { la: string; sp: string; raw?: string; word?: string };
+type Piece = { la: string; sp: string; raw?: string; word?: string; cells?: string[]; latinHtml?: string };
+// A space separates glyph cells; '+' separates words sharing a single cell.
+const hint = (key:string, html:string) => '<span data-gloss="'+key+'">'+html+'</span>';
+const latinText = (items:Piece[]) => items.map(p=>p.latinHtml ?? (p.raw
+  ? p.la.split(' ').map(w=>hint(w,w)).join(' ') : esc(p.la))).join('');
+const separate = (w:string) => hint(w,glyph(w));
 type Warn = (message: string) => void;
 const plain = (s: string): Piece => ({ la: s, sp: literal(s) });
 const sequence = (items: Piece[]) =>
@@ -69,12 +74,12 @@ export function typeset(source: string, warn: Warn = console.warn) {
     if (mode === "!" || (b === "kijetesantakalu" && mode !== "-")) {
       if (mode !== "!") warn("Unsupported scaling: " + la);
       const raw = glyph(a) + glyph(b);
-      return { la, raw, sp: glyph(a) + "<wbr>" + glyph(b) };
+      return { la, raw, sp: separate(a) + "<wbr>" + separate(b), cells:[a,b] };
     }
     if (mode === "+" && !scaleBases.has(a))
       warn("Check overlapping strokes: " + la);
     const raw = glyph(a) + join[mode] + glyph(b);
-    return { la, raw, sp: unit(raw) };
+    return { la, raw, sp: hint(a+'+'+b,unit(raw)), cells:[a+'+'+b] };
   };
   function group(depth = 0): Piece[] {
     const list: Piece[] = [];
@@ -117,7 +122,8 @@ export function typeset(source: string, warn: Warn = console.warn) {
             (x) =>
               x.raw && !x.raw.includes(glyph("a") + join["&"] + glyph("a")),
           );
-        const fallback = glyph(t) + "<wbr>" + sequence(body);
+        const fallback = separate(t) + "<wbr>" + sequence(body);
+        const cells=[t,...suffix.flatMap(x=>x.cells??[x.la])];
         if (!ok)
           warn(
             "Plain form used for " +
@@ -133,7 +139,8 @@ export function typeset(source: string, warn: Warn = console.warn) {
           cp(0xf1998);
         list.push({
           la: (t + " " + latin).trim(),
-          sp: ok ? adaptive(raw, fallback) : fallback,
+          latinHtml: (hint(t,t)+' '+latinText(body).trim()).trim(),
+          sp: ok ? adaptive(hint(cells.join(' '),raw), fallback) : fallback,
         });
         continue;
       }
@@ -149,7 +156,8 @@ export function typeset(source: string, warn: Warn = console.warn) {
           warn("Compound chain split: " + parts.join(" "));
           list.push({
             la: parts.join(" "),
-            sp: parts.map(glyph).join("<wbr>"),
+            latinHtml: parts.map(w=>hint(w,w)).join(" "),
+            sp: parts.map(separate).join("<wbr>"),
           });
           continue;
         }
@@ -158,19 +166,19 @@ export function typeset(source: string, warn: Warn = console.warn) {
       }
       if (known(t)) {
         const raw = glyph(t);
-        list.push({ la: t, raw, sp: raw, word: t });
+        list.push({ la: t, raw, sp: hint(t,raw), word: t });
         continue;
       }
       if (/^ni[←→↑↓↖↗↘↙]$/.test(t)) {
         const raw = glyph("ni") + "\u200d" + t.slice(2);
-        list.push({ la: "ni", sp: unit(raw), raw });
+        list.push({ la: "ni", sp: hint("ni",unit(raw)), raw });
         continue;
       }
       if (t.endsWith(":1") && known(t.slice(0, -2))) {
         const la = t.slice(0, -2);
         if (!variants.has(la)) warn("Unknown variant: " + t);
         const raw = glyph(la) + (variants.has(la) ? "\ufe00" : "");
-        list.push({ la, sp: unit(raw), raw });
+        list.push({ la, sp: hint(la,unit(raw)), raw });
         continue;
       }
       if (t === "." || t === ":") {
@@ -200,7 +208,7 @@ export function typeset(source: string, warn: Warn = console.warn) {
   }
   const parts = group(),
     la = parts.map((x) => x.la).join("");
-  return { la, sp: sequence(parts) };
+  return { la, sp: sequence(parts), latinHtml:latinText(parts) };
 }
 function adaptive(raw: string, fallback: string) {
   return (
@@ -213,10 +221,10 @@ function adaptive(raw: string, fallback: string) {
 }
 export function dual(s: string, warn?: Warn) {
   if (!s.trim()) return s;
-  const { la, sp } = typeset(s, warn);
+  const { latinHtml, sp } = typeset(s, warn);
   return (
     '<span class="latin">' +
-    esc(la) +
+    latinHtml +
     '</span><span class="glyphs" aria-hidden="true">' +
     sp +
     "</span>"

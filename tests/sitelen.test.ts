@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { article, typeset } from "../src/lib/sitelen";
+import words from "../src/lib/words.json";
+import glosses from "../src/lib/glosses.json";
+test("Glosses cover the lexicon and do not split shaped runs", () => {
+  assert.deepEqual(Object.keys(glosses).sort(),Object.keys(words).sort());
+  const r=typeset("pi(toki+pona mute)");
+  assert.ok(r.sp.includes('data-gloss="pi toki+pona mute"'));
+  assert.equal(r.latinHtml.match(/data-gloss/g)?.length,4);
+  assert.equal(r.la,"pi toki pona mute");
+  assert.doesNotMatch(article("{{mi}} Sonja `jan`"), /data-gloss/);
+});
 const cp = String.fromCodePoint;
 const sp = (s: string) => typeset(s).sp;
 test("Dictionary rules, manual modes and boundaries", () => {
