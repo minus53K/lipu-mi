@@ -38,8 +38,8 @@ const tabs=[['home','lipu open',''],['archive','lipu ale','ale/'],['about','mi',
 <main class="wrap"><slot/></main>
 <footer class="wrap"><a href={base+'rss.xml'} class="rss"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="1.6"/><path d="M4 11q9 0 9 9M4 4q16 0 16 16"/></svg>RSS</a>
 <button id="gloss-toggle" type="button" role="switch" aria-checked="true" aria-label="kon nimi" title="kon nimi" hidden>
-  <Fragment set:html={dual('kon nimi')}/>
-  <span class="track" aria-hidden="true"></span>
+  <span class="on-label" set:html={dual('kon nimi')}/>
+  <span class="off-label" set:html={dual('kon nimi ala')}/>
 </button>
 <a href="#open"><Fragment set:html={dual('sewi')}/> ↑</a></footer>
 <script is:inline>

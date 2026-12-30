@@ -480,35 +480,21 @@ footer:before {
 footer svg {
   width: 22px;
 }
-footer a,
-#gloss-toggle {
+footer a {
   gap: 8px;
 }
 #gloss-toggle {
   min-height: 44px;
+  min-width: 5.5em;
+  justify-content: center;
+  color: var(--ink);
 }
-.track {
-  box-sizing: border-box;
-  width: 39px;
-  height: 22px;
-  padding: 2px;
-  border: 2px solid var(--ink);
-  border-radius: 15px 14px 13px 16px;
-  transform: rotate(-2deg);
+#gloss-toggle[aria-checked="false"] {
+  color: #886b54;
 }
-.track::after {
-  content: "";
-  display: block;
-  background: var(--ink);
-  width: 14px;
-  height: 14px;
-  border-radius: 50% 44% 52% 48%;
-  transition: transform .16s;
-}
-#gloss-toggle[aria-checked=true] .track { background: var(--rust); }
-#gloss-toggle[aria-checked=true] .track::after {
-  transform: translateX(17px);
-  background: var(--paper);
+#gloss-toggle[aria-checked="true"] .off-label,
+#gloss-toggle[aria-checked="false"] .on-label {
+  display: none;
 }
 .post {
   max-width: 720px;
