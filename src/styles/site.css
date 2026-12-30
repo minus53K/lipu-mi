@@ -139,7 +139,7 @@ footer:before {
 .row a,
 .row h2,
 footer a,
-.motion,
+#gloss-toggle:not([hidden]),
 .modes {
   display: flex;
   align-items: center;
@@ -327,9 +327,10 @@ nav svg {
     filter: url(#pen3);
   }
 }
-:root:not(.still)
+@media (prefers-reduced-motion: no-preference) {
   :is(.landscape, .swirl, .rays, .brand img, .card:hover .thumb) {
-  animation: flicker 1.32s steps(1, end) infinite;
+    animation: flicker 1.32s steps(1, end) infinite;
+  }
 }
 .row {
   display: flex;
@@ -480,11 +481,34 @@ footer svg {
   width: 22px;
 }
 footer a,
-.motion {
+#gloss-toggle {
   gap: 8px;
 }
-.motion[aria-pressed="false"] svg {
-  opacity: 0.5;
+#gloss-toggle {
+  min-height: 44px;
+}
+.track {
+  box-sizing: border-box;
+  width: 39px;
+  height: 22px;
+  padding: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 15px 14px 13px 16px;
+  transform: rotate(-2deg);
+}
+.track::after {
+  content: "";
+  display: block;
+  background: var(--ink);
+  width: 14px;
+  height: 14px;
+  border-radius: 50% 44% 52% 48%;
+  transition: transform .16s;
+}
+#gloss-toggle[aria-checked=true] .track { background: var(--rust); }
+#gloss-toggle[aria-checked=true] .track::after {
+  transform: translateX(17px);
+  background: var(--paper);
 }
 .post {
   max-width: 720px;
@@ -502,8 +526,7 @@ footer a,
 }
 .prose {
   text-align: left;
-  font-size: 21px;
-  line-height: 1.8;
+  font: 400 25px/1.6 var(--hand);
   overflow-wrap: anywhere;
 }
 .prose > * {
@@ -716,7 +739,7 @@ footer a,
     margin-top: 25px;
   }
   .prose {
-    font-size: 19px;
+    font-size: 22px;
   }
   [data-script="sp"] .prose {
     font-size: 31px;
@@ -736,8 +759,4 @@ footer a,
   .card:hover {
     transform: none;
   }
-}
-.motion[aria-pressed="true"] .off-label,
-.motion[aria-pressed="false"] .on-label {
-  display: none;
 }

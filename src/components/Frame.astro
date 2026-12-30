@@ -18,9 +18,6 @@ const tabs=[['home','lipu open',''],['archive','lipu ale','ale/'],['about','mi',
 <link rel="preload" href={base+'fonts/nasin-nanpa.otf'} as="font" type="font/otf" crossorigin/>
 <style is:inline set:html={'@font-face{font-family:SP;src:url("'+base+'fonts/nasin-nanpa.otf") format("opentype");font-display:swap;}'}/>
 <title>{title?typeset(title).la+' · lipu mi':'lipu mi'}</title>
-<script is:inline>
-try{if(localStorage.getItem('lipu-mi:motion')==='off'||(!localStorage.getItem('lipu-mi:motion')&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch{}
-</script>
 </head>
 <body id="open">
 <Gloss/>
@@ -40,7 +37,10 @@ try{if(localStorage.getItem('lipu-mi:motion')==='off'||(!localStorage.getItem('l
 </header>
 <main class="wrap"><slot/></main>
 <footer class="wrap"><a href={base+'rss.xml'} class="rss"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="1.6"/><path d="M4 11q9 0 9 9M4 4q16 0 16 16"/></svg>RSS</a>
-<button class="motion" type="button" aria-pressed="true" title="tawa"><svg viewBox="0 0 24 24"><path d="M3 8q4-7 9 0t9 0M3 16q4-7 9 0t9 0"/></svg><span id="motion-text"><span class="on-label"><Fragment set:html={dual("tawa")}/></span><span class="off-label"><Fragment set:html={dual("tawa ala")}/></span></span></button>
+<button id="gloss-toggle" type="button" role="switch" aria-checked="true" aria-label="kon nimi" title="kon nimi" hidden>
+  <Fragment set:html={dual('kon nimi')}/>
+  <span class="track" aria-hidden="true"></span>
+</button>
 <a href="#open"><Fragment set:html={dual('sewi')}/> ↑</a></footer>
 <script is:inline>
 (()=>{
@@ -69,15 +69,6 @@ try{if(localStorage.getItem('lipu-mi:motion')==='off'||(!localStorage.getItem('l
    if(chosen==='sp' && get('script')==='sp')mode('sp');
  }).catch(()=>{el('sp').title='sitelen pona li kama ala'});
  window.addEventListener('resize',fit);
- function motion(){
-   const active=!root.classList.contains('still');
-   document.querySelector('.motion').setAttribute('aria-pressed',String(active));
-   
- }
- motion();
- document.querySelector('.motion').onclick=()=>{
-   root.classList.toggle('still');save('motion',root.classList.contains('still')?'off':'on');motion();
- };
 })();
 </script>
 </body></html>

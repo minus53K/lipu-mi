@@ -101,7 +101,8 @@ export function typeset(source: string, warn: Warn = console.warn) {
           continue;
         }
         const frame = cp(0xf1990) + parts.map(glyph).join("") + cp(0xf1991);
-        list.push({ la: name, sp: adaptive(frame, literal(name)) });
+        const cartouche = '<span data-name="' + esc(name) + '">' + frame + '</span>';
+        list.push({ la: name, sp: adaptive(cartouche, literal(name)) });
         continue;
       }
       if (known(t) && tokens[i] === "(" && depth < 20) {

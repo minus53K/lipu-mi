@@ -10,15 +10,26 @@
   }
   #gloss div+div{border-top:1px dashed #b99369; margin-top:6px; padding-top:5px}
   #gloss strong{font:700 21px/1.1 var(--head); color:var(--rust); margin-right:10px}
-  [data-gloss].reading {background:#e3a75447; border-radius:4px}
+  #gloss .name strong {margin-right:0}
+  :is([data-gloss],[data-name]).reading {background:#e3a75447; border-radius:4px}
   [data-gloss].reading-cell {background:linear-gradient(to right,transparent var(--start),#e3a75447 var(--start) var(--end),transparent var(--end))}
-  main [data-gloss]{cursor:help}
-  main a [data-gloss]{cursor:pointer}
+  .gloss-on main :is([data-gloss],[data-name]){cursor:help}
+  .gloss-on main a :is([data-gloss],[data-name]){cursor:pointer}
 </style>
 <script>
  import entries from '../lib/glosses.json';
  const meanings:Record<string,string>=entries;
  const tip=document.getElementById('gloss')!;
+ const toggle=document.getElementById('gloss-toggle')!;
+ const selector='[data-gloss],[data-name]';
+ const preference='lipu-mi:gloss';
+ let enabled=true;
+ function setEnabled(value:boolean){
+   close();
+   enabled=value;
+   toggle.setAttribute('aria-checked',String(value));
+   document.documentElement.classList.toggle('gloss-on',value);
+ }
  let active:HTMLElement|null=null;
  let cell=-1;
  let timer=0;
@@ -30,9 +41,11 @@
    cell=-1;
  }
  function lookup(event:PointerEvent, tap=false){
-   const el=event.target instanceof Element ? event.target.closest<HTMLElement>('[data-gloss]') : null;
+   if(!enabled)return;
+   const el=event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
    if(!el || el.closest('button') || (tap && el.closest('a')) || !window.getSelection()?.isCollapsed) return close();
-   const cells=el.dataset.gloss!.split(' ');
+   const name=el.dataset.name;
+   const cells=name ? [name] : el.dataset.gloss!.split(' ');
    const rect=el.getBoundingClientRect();
    const w=rect.width/cells.length;
    const index=Math.min(cells.length-1,Math.max(0,Math.floor((event.clientX-rect.left)/w)));
@@ -48,7 +61,9 @@
        const row=document.createElement('div');
        const term=document.createElement('strong');
        term.lang='tok';term.textContent=key;
-       row.append(term,meanings[key]);
+       row.append(term);
+       if(name)row.className='name';
+       else row.append(meanings[key]);
        tip.append(row);
      }
      if(cells.length===1)el!.classList.add('reading');
@@ -65,13 +80,26 @@
    }
    if(tap)show();else timer=window.setTimeout(show,180);
  }
+ try{enabled=localStorage.getItem(preference)!=='off'}catch{}
+ setEnabled(enabled);
+ toggle.hidden=false;
+ toggle.addEventListener('click',()=>{
+   setEnabled(!enabled);
+   try{localStorage.setItem(preference,enabled?'on':'off')}catch{}
+ });
+ window.addEventListener('storage',event=>{
+   if(event.key===preference || event.key===null)setEnabled(event.newValue!=='off');
+ });
+ window.addEventListener('pageshow',event=>{
+   if(event.persisted)try{setEnabled(localStorage.getItem(preference)!=='off')}catch{}
+ });
  document.addEventListener('pointermove',e=>{
    if(e.pointerType==='mouse' && !e.buttons)lookup(e);
  });
  let start:PointerEvent|null=null;
  document.addEventListener('pointerdown',e=>{
    start=e;
-   if(e.pointerType==='mouse'||!(e.target as Element).closest('[data-gloss]'))close();
+   if(e.pointerType==='mouse'||!(e.target as Element).closest(selector))close();
  });
  document.addEventListener('pointerup',e=>{
    if(start && e.pointerType!=='mouse' && e.pointerId===start.pointerId &&

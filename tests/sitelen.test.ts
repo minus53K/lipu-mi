@@ -45,6 +45,9 @@ test("Only explicit long glyphs and supported combinations", () => {
   assert.equal(nested.sp.split(cp(0xf1997)).length, 2);
 });
 test("Names are protected from automatic combinations", () => {
+  assert.match(sp("Sonja"), /data-name="Sonja"/);
+  assert.match(sp("Sunkan{suno ken}"), /data-name="Sunkan"/);
+  assert.doesNotMatch(sp("{{Sonja}}"), /data-name/);
   assert.ok(sp("Sonja").includes(cp(0xf1990)));
   assert.equal(typeset("Sonja{sona olin nasa jaki a}").la, "Sonja");
   assert.ok(!sp("Ja{jan pona}").includes(cp(0xf1995)));
