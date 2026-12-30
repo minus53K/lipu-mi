@@ -43,6 +43,16 @@ test("Names are protected from automatic combinations", () => {
   assert.equal(notes.length, 1);
   assert.equal(typeset("{{lipu-mi}}").la, "lipu-mi");
 });
+test("Native marks stay in sitelen pona, outside protected Latin text", () => {
+  const sentence = "ni: jan!pona li toki. seme? a!";
+  const result = typeset(sentence);
+  assert.equal(result.la, "ni: jan pona li toki. seme? a!");
+  assert.ok(result.sp.includes(cp(0xf199c)));
+  assert.ok(result.sp.includes(cp(0xf199d)));
+  assert.equal(result.sp.match(/sp-mark/g)?.length, 2);
+  assert.doesNotMatch(sp("{{English: text.}}"), /sp-mark|sp-stop/);
+  assert.ok(!sp("sewi:1").includes(cp(0xf199d)));
+});
 test("Variants and arrows", () => {
   assert.ok(sp("ni→").includes("\u200d→"));
   assert.ok(sp("olin:1").includes("\ufe00"));

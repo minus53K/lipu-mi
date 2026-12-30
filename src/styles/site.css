@@ -246,13 +246,20 @@ nav svg {
   font: 400 0.83em/1 var(--hand);
   vertical-align: 0.13em;
 }
+.sp-stop {
+  margin-inline: -0.17em -0.25em;
+  white-space: nowrap;
+}
+.sp-mark {
+  font: 820 0.98em/1 var(--body);
+  vertical-align: 0.055em;
+}
 .prose a .roman {
   display: inline-block;
   max-width: 100%;
 }
 .full,
 .unit {
-  display: inline-block;
   white-space: nowrap;
 }
 .narrow > .full {

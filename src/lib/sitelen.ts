@@ -173,6 +173,16 @@ export function typeset(source: string, warn: Warn = console.warn) {
         list.push({ la, sp: unit(raw), raw });
         continue;
       }
+      if (t === "." || t === ":") {
+        // Keep the native full-width punctuation attached to the preceding word.
+        const mark = cp(t === "." ? 0xf199c : 0xf199d);
+        list.push({ la: t, sp: '<span class="sp-stop">\u2060' + mark + '</span>' });
+        continue;
+      }
+      if (/^[,;!?…—–“”‘’「」『』。，！？：；、()"]$/u.test(t)) {
+        list.push({ la: t, sp: '<span class="sp-mark">' + esc(t) + '</span>' });
+        continue;
+      }
       if (/^[a-z]/.test(t)) warn("Unknown word: " + t);
       list.push(/^\s+$/.test(t) ? { la: t, sp: " " } : plain(t));
     }
