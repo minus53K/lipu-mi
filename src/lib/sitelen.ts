@@ -42,7 +42,10 @@ const esc = (s: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const literal = (s: string) => '<span class="literal">' + esc(s) + "</span>";
+const literal = (s: string) => {
+  const cls = /[a-z]/i.test(s) ? "literal roman" : "literal";
+  return '<span class="' + cls + '">' + esc(s) + "</span>";
+};
 const unit = (s: string) => '<span class="unit">' + s + "</span>";
 type Piece = { la: string; sp: string; raw?: string; word?: string };
 type Warn = (message: string) => void;
