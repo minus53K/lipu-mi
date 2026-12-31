@@ -52,6 +52,14 @@ artAlt: nena suli lon poka telo
 
 ## 排版
 
+行首输入 `> ` 可以写引用或译者说明。与下一段正文之间留一个空行。英文说明里的斜体和链接可以这样组合。
+
+```md
+> {{A translation of }}[*{{Book Title}}*](https://example.org){{ by Author.}}
+
+mi open e lipu.
+```
+
 | 原稿 | 作用 |
 | --- | --- |
 | jan pona | 按 src/lib/compounds.yaml 的组合词典排版 |

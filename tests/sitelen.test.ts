@@ -77,6 +77,11 @@ test("Both scripts mark proper names and preserve Markdown emphasis", () => {
   assert.match(html, /<em>.*class="literal roman">Fairy of the Moon.*<\/em>/);
   assert.doesNotMatch(html, /data-name/);
 });
+test("Quoted notes preserve linked italics and end before the body", () => {
+  const html = article("> {{A translation of }}[*{{Fairy of the Moon}}*](https://example.org){{ by ZUN.}}\n\njan li toki.");
+  assert.match(html, /<blockquote>.*<a href="https:\/\/example.org"><em>.*Fairy of the Moon.*<\/em><\/a>.*<\/blockquote>\s*<p>.*data-gloss="jan"/s);
+  assert.doesNotMatch(html, /\*|\{\{/);
+});
 test("Variants and arrows", () => {
   assert.ok(sp("ni→").includes("\u200d→"));
   assert.ok(sp("olin:1").includes("\ufe00"));

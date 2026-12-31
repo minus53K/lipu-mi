@@ -4,7 +4,7 @@ description: jan Luna{lukin nasa} li jo e ijo suno.
 date: 2026-12-30
 art: night
 ---
-{{*A Toki Pona translation of }}[*{{Fairy of the Moon}}*](https://en.touhouwiki.net/wiki/Eastern_and_Little_Nature_Deity/Fairy_of_the_Moon){{ by ZUN.}}
+> {{A Toki Pona translation of }}[*{{Fairy of the Moon}}*](https://en.touhouwiki.net/wiki/Eastern_and_Little_Nature_Deity/Fairy_of_the_Moon){{ by ZUN.}}
 
 jan Sunkan{suno ken} li kepeken suno tan ko walo lete.
 jan suli ni pi ma Sina{sina} li jo e mani lili.

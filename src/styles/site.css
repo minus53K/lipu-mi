@@ -540,8 +540,40 @@ footer a {
   border-radius: 0.2em;
 }
 .prose blockquote {
-  border-left: 3px solid var(--rust);
-  padding-left: 1em;
+  position: relative;
+  margin-inline: 0;
+  padding: 12px clamp(15px, 3vw, 24px);
+  background: linear-gradient(100deg, #deb57335, #e1b8750a);
+  color: var(--muted);
+  border-radius: 3px 12px 8px 4px;
+  font-size: 0.91em;
+  line-height: 1.5;
+}
+.prose blockquote::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 5px;
+  background: var(--rust);
+  clip-path: polygon(15% 1%,85% 0,65% 30%,92% 82%,76% 100%,20% 99%,35% 75%,0 26%);
+}
+.prose blockquote > * + * {
+  margin-top: .6em;
+}
+.prose blockquote p {
+  text-wrap: pretty;
+}
+/* Keep all-Latin notes at the same size in either script. */
+.prose blockquote p:has(.roman):not(:has([data-gloss], [data-name], .sp-mark, .sp-stop)) {
+  font-size: clamp(19px, 3vw, 22px);
+  text-wrap: balance;
+}
+.prose blockquote p:not(:has([data-gloss], [data-name], .sp-mark, .sp-stop)) .roman {
+  font-size: 1em;
+  vertical-align: baseline;
+}
+.prose blockquote a .roman {
+  display: inline;
 }
 .prose pre,
 .prose table {
