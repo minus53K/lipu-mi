@@ -66,6 +66,17 @@ test("Native marks stay in sitelen pona, outside protected Latin text", () => {
   assert.doesNotMatch(sp("{{English: text.}}"), /sp-mark|sp-stop/);
   assert.ok(!sp("sewi:1").includes(cp(0xf199d)));
 });
+test("Both scripts mark proper names and preserve Markdown emphasis", () => {
+  for (const name of ["Sonja", "Sunkan{suno ken}", "Sela"]) {
+    const result = typeset(name, () => {});
+    const key = 'data-name="' + result.la + '"';
+    assert.ok(result.latinHtml.includes(key));
+    assert.ok(result.sp.includes(key));
+  }
+  const html = article("[*{{Fairy of the Moon}}*](https://example.org)");
+  assert.match(html, /<em>.*class="literal roman">Fairy of the Moon.*<\/em>/);
+  assert.doesNotMatch(html, /data-name/);
+});
 test("Variants and arrows", () => {
   assert.ok(sp("ni→").includes("\u200d→"));
   assert.ok(sp("olin:1").includes("\ufe00"));

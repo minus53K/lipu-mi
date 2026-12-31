@@ -246,6 +246,11 @@ nav svg {
   font: 400 0.83em/1 var(--hand);
   vertical-align: 0.13em;
 }
+/* Patrick Hand has no italic face. Allow synthetic italics only for Latin text. */
+em .glyphs .literal.roman {
+  font-style: italic;
+  font-synthesis: style;
+}
 .sp-stop {
   margin-inline: -0.17em -0.25em;
   white-space: nowrap;

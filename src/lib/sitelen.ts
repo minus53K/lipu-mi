@@ -91,18 +91,21 @@ export function typeset(source: string, warn: Warn = console.warn) {
       }
       if (/^[A-Z]/.test(t)) {
         const [name, override] = t.split("{");
+        const named = (html: string) =>
+          '<span data-name="' + esc(name) + '">' + html + "</span>";
+        const latinHtml = named(esc(name));
+        const fallback = named(literal(name));
         const entry =
           override?.slice(0, -1) ??
           (Object.hasOwn(names, name) ? names[name] : "");
         const parts = String(entry).trim().split(/\s+/);
         if (!parts.every(known)) {
           warn("Unknown name or spelling: " + name);
-          list.push(plain(name));
+          list.push({ la: name, latinHtml, sp: fallback });
           continue;
         }
         const frame = cp(0xf1990) + parts.map(glyph).join("") + cp(0xf1991);
-        const cartouche = '<span data-name="' + esc(name) + '">' + frame + '</span>';
-        list.push({ la: name, sp: adaptive(cartouche, literal(name)) });
+        list.push({ la: name, latinHtml, sp: adaptive(named(frame), fallback) });
         continue;
       }
       if (known(t) && tokens[i] === "(" && depth < 20) {

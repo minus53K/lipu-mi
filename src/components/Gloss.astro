@@ -10,7 +10,6 @@
   }
   #gloss div+div{border-top:1px dashed #b99369; margin-top:6px; padding-top:5px}
   #gloss strong{font:700 21px/1.1 var(--head); color:var(--rust); margin-right:10px}
-  #gloss .name strong {margin-right:0}
   :is([data-gloss],[data-name]).reading {background:#e3a75447; border-radius:4px}
   [data-gloss].reading-cell {background:linear-gradient(to right,transparent var(--start),#e3a75447 var(--start) var(--end),transparent var(--end))}
   .gloss-on main :is([data-gloss],[data-name]){cursor:help}
@@ -61,9 +60,7 @@
        const row=document.createElement('div');
        const term=document.createElement('strong');
        term.lang='tok';term.textContent=key;
-       row.append(term);
-       if(name)row.className='name';
-       else row.append(meanings[key]);
+       row.append(term, name ? 'a proper name' : meanings[key]);
        tip.append(row);
      }
      if(cells.length===1)el!.classList.add('reading');
